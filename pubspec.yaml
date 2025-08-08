@@ -38,6 +38,7 @@ dependencies:
   flutter_slidable: ^3.1.0
   fl_chart: ^0.68.0
   collection: ^1.18.0
+  fl_heatmap: ^0.4.5
 
 
 

@@ -1,4 +1,4 @@
-package com.example.onanistic_coffeine
+package com.ChaoMixian.hibi
 
 import io.flutter.embedding.android.FlutterActivity
 

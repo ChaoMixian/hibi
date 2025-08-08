@@ -1,6 +1,5 @@
 // lib/pages/all_records_page.dart
 import 'package:flutter/material.dart';
-// --- NEW: Import the slidable package ---
 import 'package:flutter_slidable/flutter_slidable.dart';
 import '../models/challenge.dart';
 import '../models/record.dart';
@@ -47,7 +46,6 @@ class _AllRecordsPageState extends State<AllRecordsPage> {
     });
   }
 
-  // --- NEW: Method to handle the delete action ---
   void _deleteRecord(Record record) {
     showDialog(
       context: context,
@@ -68,6 +66,7 @@ class _AllRecordsPageState extends State<AllRecordsPage> {
                 _filteredRecords.removeWhere((r) => r.id == record.id);
               });
               
+              if (!mounted) return;
               Navigator.of(context).pop(); // Close the dialog
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Record deleted.'), backgroundColor: Colors.green)
@@ -89,43 +88,48 @@ class _AllRecordsPageState extends State<AllRecordsPage> {
       ),
       body: Column(
         children: [
-          // ... (Filter controls are the same) ...
           Padding(
             padding: const EdgeInsets.all(16.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                FilterChip(label: const Text('All'), selected: _filterStatus == 'all', onSelected: (s) => s ? setState(() {_filterStatus = 'all'; _applyFilter();}) : null),
-                const SizedBox(width: 8),
-                FilterChip(label: const Text('Success'), selected: _filterStatus == 'success', onSelected: (s) => s ? setState(() {_filterStatus = 'success'; _applyFilter();}) : null),
-                const SizedBox(width: 8),
-                FilterChip(label: const Text('Failure'), selected: _filterStatus == 'failure', onSelected: (s) => s ? setState(() {_filterStatus = 'failure'; _applyFilter();}) : null),
+            child: SegmentedButton<String>(
+              segments: const [
+                 ButtonSegment(value: 'all', label: Text('All'), icon: Icon(Icons.list_alt)),
+                 ButtonSegment(value: 'success', label: Text('Success'), icon: Icon(Icons.check)),
+                 ButtonSegment(value: 'failure', label: Text('Failure'), icon: Icon(Icons.close)),
               ],
+              selected: {_filterStatus},
+              onSelectionChanged: (newSelection) {
+                setState(() {
+                  _filterStatus = newSelection.first;
+                  _applyFilter();
+                });
+              },
             ),
           ),
           const Divider(height: 1),
           Expanded(
             child: _filteredRecords.isEmpty
                 ? Center(
-                    // ... (Empty state is the same) ...
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.search_off, size: 48, color: Colors.grey),
+                        const SizedBox(height: 16),
+                        Text('No records match your filter.', style: theme.textTheme.titleMedium),
+                      ],
+                    ),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.all(12.0),
                     itemCount: _filteredRecords.length,
                     itemBuilder: (context, index) {
                       final record = _filteredRecords[index];
-                      // --- UPGRADED: Replace Dismissible with Slidable ---
                       return Slidable(
                         key: Key(record.id.toString()),
-                        // Define the action pane that appears on swipe
                         endActionPane: ActionPane(
-                          motion: const StretchMotion(), // An animation
+                          motion: const StretchMotion(),
                           children: [
                             SlidableAction(
-                              onPressed: (context) {
-                                // When the button is pressed, call our delete method
-                                _deleteRecord(record);
-                              },
+                              onPressed: (context) => _deleteRecord(record),
                               backgroundColor: Colors.red,
                               foregroundColor: Colors.white,
                               icon: Icons.delete,
@@ -133,7 +137,6 @@ class _AllRecordsPageState extends State<AllRecordsPage> {
                             ),
                           ],
                         ),
-                        // The main content of the list item
                         child: RecordListItem(
                           record: record,
                           fields: widget.challenge.fields,
